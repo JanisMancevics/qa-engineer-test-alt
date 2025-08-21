@@ -1,160 +1,129 @@
-# Idea
+# Prerequisite
 
--   We install AltTester.
--   We install AltTester package in Unity.
--   We make a new NUnit project (that would be the standalone Git repo).
--   We create a test .cs file/s, that contain the test cases.
-    -   The required test cases are simple and we have just a single
-        \"page\", so the POM (Page Object Model) pattern would be an
-        overkill here. But for more complex use cases it would simplify
-        and make more reusable the API.
--   We import the alt tester in that .cs file.
--   We create our test class in the file.
-    -   In the class we specify the required test cases.
-        -   Those are just methods with \[Test\] descriptor above them
-            to inform the NUnit.
--   In AltTester community version we can only connect to a single app
-    so settings should work fine, but if any changes are performed, we
-    press restart to establish the connection.
-    -   It should be safe to recompile only the Unity project upon the
-        changes as the test assembly is separate.
--   We run the test/s and observe if they passed or failed.
+### Microsoft Windows 10 or 11
+- https://www.microsoft.com/lv-lv/software-download/windows10
 
-# Setup
+### .NET (version >= 9.0.304, older versions might work too)
+-  https://dotnet.microsoft.com/en-us/download/dotnet
+- You can simply open the .cs file in VS Code and it will offer to install C# tools and .NET
+- You will also need NUnit and AltDriver, NUnit should already be provided by installing other prerequisites (how to look for version information and resolve any installation issues is described in the Setup Guide below), instructions on how to add AltDriver are below in Setup Guide.
 
--   The basics are described here:
-    <https://alttester.com/docs/sdk/latest/pages/get-started.html>
-    -   Any issues like having to modify the Unity project packages
-        manifest file for installation by adding the newtonsoft and new
-        input and editor coroutine support is described there.
+### AltTester® Community edition (version >= 2.2.4 , you can also upgrade to Pro version trial)
+- https://alttester.com/downloads/
 
-## Unity
+### Unity (version 2022.3.62f1, but newer should work too)
+- https://unity.com/releases/editor/archive
+- During installation you should install Visual Studio with Unity C# development support.
 
--   We download the AltTester unity package, and install it in Unity so
-    that we can instrument the app.
+### AltTester® Unity SDK (version >= 2.2.4)
+- https://alttester.com/downloads/
+- When installing AltTester Desktop you will be informed to install this and how, more info in the guide below.
+- Also when installing choose Windows as the platform.
 
-## We install the dotnet
+### Recommended: Git (version 2.51.0.windows.1 much older and newer should work too)
+- https://git-scm.com/downloads
 
--   So that we can use NUnit.
+### Recommended: Visual Studio Code (version >= 1.103.1, older might work too)
+- https://code.visualstudio.com/
+- It will simplify the code writing, running and inspection.
+  
+<br>
 
-## AltTester
+# Setup guide
 
--   We run the AltTester Desktop and the instrumented app, they
-    communicate over a socket connection.
-    -   If we don\'t run the desktop version, we can just do this on
-        command line.
+### Install and register the prerequisite software.
 
-``` {.bash .numberLines org-language="sh" startFrom=""}
+- TLDR (Made a short video on the process after the prerequisites are installed and set up).
+  -  Perform changes in the game.
+  - Prepare the instrumented build.
+  - Run tests.
+
+### To install AltTester® Unity SDK (so that we can make Instrumented builds that AltTester can connect to)
+- Git clone or download a .zip and open this project in Unity: https://github.com/Estoty/qa-engineer-test
+```
+git clone https://github.com/Estoty/qa-engineer-test.git
+```
+-  After the project has successfully opened in Unity top menu choose: Assets->Import Package->Custom Package
+- Accept the import. (The import will happen, but the compilation of the new code most likely will fail)
+- To compile the new code you must modify the Packages/manifest.json file, as described here: https://alttester.com/docs/sdk/latest/pages/get-started.html
+- So the bottom of your manifest file should look something like this (notice the 3 new additions)
+```
+    "com.unity.modules.wind": "1.0.0",
+	"com.unity.nuget.newtonsoft-json": "3.1.0",
+    "com.unity.modules.xr": "1.0.0",
+	"com.unity.editorcoroutines": "1.0.0"
+  },
+  "testables": ["com.unity.inputsystem"]
+}
+```
+- Now the new code should compile and there should be a new entry in the Unity's top menu.
+-  Click on the new: AltTester® -> AltTester® Editor
+-  In the editor window set these settings (as recommended here: https://alttester.com/docs/sdk/latest/pages/get-started.html):
+    - Open the AltTester® Editor window from Unity Editor -> AltTester® -> AltTester® Editor
+    - In the Build Settings section set AltTester® Port to 13000
+    - In the Scene Manager section select the scenes you want to include in your build
+    - In the Platform section select desired platform and set the path to where you want to save the build
+    - Press “Build Only” to instrument the app or “Build & Run” to start your instrumented app after the build succeeded
+    - Check the console to see if the build was successful.
+-  Don't forget to also open File->Build Settings in the Unity top menu.
+- And in this window click the checkbox to the left of the Scenes/SampleScene
+- Again, this link: https://alttester.com/docs/sdk/latest/pages/get-started.html has a lot of useful information as when to for example uncheck the Development build etc.
+- After you have performed successfully these steps you are ready to create Instrumented build.
+- You will have to hit the "Build" button in this window after any code changes (But you don't have to rebuild tests if the game changes, more on that later).
+- Then after you have built the app from the Build Settings window you can go back to AltTester® -> AltTester® Editor
+- There just press what is desired either "Build Only" or "Build & Run", the new instrumented binary will be placed in the specified "Build Location".
+
+### After we have instrumented build, we can use this repo.
+- Clone this repository (or download the zip)
+```
+git clone https://github.com/JanisMancevics/qa-engineer-test-alt.git
+```
+- Open the folder in Windows Explorer and type cmd in the address bar.
+- To be sure that you have to dotnet working correctly you can execute:
+```
+dotnet --version
+```
+- If the version number is printed successfully we can proceed at testing our project.
+- If after performing requisite above for some reason you still don't have NUnit on your system you can read more here: https://docs.nunit.org/articles/nunit/getting-started/installation.html
+- You can check relevant package versioning information (such as nunit and altdriver) in the file: qa-engineer-test-alt.cproj
+
+### Now when everything is ready let's test our app.
+(If Windows firewall dialogue windows appear, just accept the connection to be passed through)
+- Launch the AltTester® Desktop app.
+- Launch the instrumented build.
+-  In the app you should now see a green AltTester panel that should say: Connected to AltTester® Server on 127.0.0.1:13000
+-  And if you return to the AltTester® Desktop you should see now app listed.
+- After that is done, go to the "qa-engineer-test-alt" repo that you just cloned.
+- Type cmd in the address bar to open the Windows command prompt window.
+- In the command prompt window type (and press enter after):
+```
 dotnet test
 ```
+- Observe the test progress and results being displayed in the command prompt.
+- Observe in your instrumented build how the green panel disappears briefly and the tests are being executed.
 
--   For the Desktop version we compile the test project into a DLL (this
-    below should work).
+#### That's it!
 
-``` {.bash .numberLines org-language="sh" startFrom=""}
+### But if you want to dive deeper and try to modify the test script: SubmitTests.cs
+- You don't have to recompile the instrumented app (just like you don't have to recompile tests when app changes), as the compiled code lives 
+in different assemblies, but you will have to recompile the nunit project, so if you modified the SubmitTest.cs (or did other changes), do this
+in command prompt:
+```
+dotnet clean
 dotnet build
+dotnet test
 ```
-
--   Then we can just load the DLL in the UI, choose tests and enjoy! 😃
-
-# The test
-
-## I obviously didn\'t run this, but here is an example test file with the required test cases
-
--   I tried to be thorough, and make sure that the button is enabled
-    otherwise just testing interact-ability may be misleading. As well
-    as checked not only if the value of the counter variable increase,
-    but also if the change was displayed too.
-
-``` {.csharp .numberLines startFrom=""}
-using NUnit.Framework;
-// We use these includes because we run the tests from a stand-alone project, in Unity we would do
-// AltTesterUnitySdk.
-using AltTester.AltTesterSdk;
-using AltTester.AltTesterSdk.Driver;
-
-namespace SubmitButtonTests
-{
-    public class SubmitTests
-    {
-        private AltDriver altDriver;
-
-        [OneTimeSetUp]
-        public void OneTimeSetUp()
-        {
-            altDriver = new AltDriver();
-        }
-
-        [OneTimeTearDown]
-        public void OneTimeTearDown()
-        {
-            altDriver.Stop();
-        }
-
-        [SetUp]
-        public void SetUp()
-        {
-            altDriver.LoadScene("SampleScene");
-        }
-
-        // Test where the count button is interactable.
-        [Test]
-        public void SubmitButton_IsEnabledAndInteractable()
-        {
-            var submitButton = altDriver.FindObject(By.NAME, "SubmitButton");
-
-            // We test if button is enabled; if it is not, no need to check if it's interactable.
-            bool isEnabled = submitButton.GetComponentProperty<bool>("UnityEngine.UI.Button", "enabled");
-            bool isInteractable = submitButton.GetComponentProperty<bool>("UnityEngine.UI.Button", "interactable");
-
-            Assert.IsTrue(isEnabled, "Submit button component should be enabled.");
-            Assert.IsTrue(isInteractable, "Submit button should be interactable.");
-        }
-
-        // Test where the count value is increased when the button is pressed.
-        [Test]
-        public void SubmitButton_IncreasesCountAndUpdatesText()
-        {
-            var submitButton = altDriver.FindObject(By.NAME, "SubmitButton");
-            var countText = altDriver.FindObject(By.NAME, "Count");
-
-            int initialCount = submitButton.GetComponentProperty<int>("Submit", "count");
-            string initialText = countText.GetText();
-
-            submitButton.Tap();
-
-            // On heavier tests or if animations are involved we could use "altDriver.WaitUntil" for
-            // example, but for this simple project I think it's fine to check right away.
-            int newCount = submitButton.GetComponentProperty<int>("Submit", "count");
-            string newText = countText.GetText();
-
-            // We stay defensive and check if both the value increased and the text changed.
-            Assert.Greater(newCount, initialCount, "Count value should be greater after button click.");
-            Assert.AreEqual(newCount.ToString(), newText, "Text should match updated count value.");
-        }
-
-        // Test where the count value is exactly 10 after pressing button 10 times.
-        [Test]
-        public void SubmitButton_CountAndTextAreTenAfterTenClicks()
-        {
-            var submitButton = altDriver.FindObject(By.NAME, "SubmitButton");
-            var countText = altDriver.FindObject(By.NAME, "Count");
-
-            // I hope this works well in practice, perhaps Unity won't like 10 clicks scheduled
-            // immediately.
-            for (int i = 0; i < 10; i++)
-            {
-                submitButton.Tap();
-            }
-
-            int finalCount = submitButton.GetComponentProperty<int>("Submit", "count");
-            string finalText = countText.GetText();
-
-            // Again stay defensive and check both.
-            Assert.AreEqual(10, finalCount, "Count value should be 10 after 10 clicks.");
-            Assert.AreEqual("10", finalText, "Text should display '10' after 10 clicks.");
-        }
-    }
-}
-
+- If you do a lot of small changes and don't want to run the commands every time you can do this:
 ```
+dotnet watch test
+```
+- Now everytime files change the test will be rerun.
+
+<br>
+
+# Additional information
+
+- When set up this seems the nicest approach, which could then be scripted, integrated in CI/CD and rapidly modified.
+- We can still click on the "Connect" button in the AltTester® Desktop while the connection is active between instrumented build and it. To view information on hierarchy, which objects belong to which assemblies and generate test code (albeit slowly and not particularly conveniently, but may be useful for a reference).
+- I didn't use POM (Page Object Model) approach in the NUnit project as the test requirements were very simple and we only have one conceptual page. But it could make code more re usable and convenient to use for larger projects.
+- I tried to be thorough with the test cases and left some considerations in the SubmitTests.cs file as comments.
